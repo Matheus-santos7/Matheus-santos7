@@ -1,0 +1,31 @@
+name: Atualizar imagens do perfil
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # segunda-feira, 6h17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Buscar contribuições e linguagens
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api graphql -F login="$GITHUB_REPOSITORY_OWNER" -f query="$(cat assets/dados.graphql)" > assets/dados.json
+      - name: Gerar imagens
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q fonttools brotli uharfbuzz
+          /tmp/venv/bin/python assets/gerar.py
+      - name: Publicar se algo mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git diff --cached --quiet || { git commit -m "Atualiza as imagens do perfil"; git push; }
