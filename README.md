@@ -1,75 +1,32 @@
 # Matheus Santos
-### Full Stack Developer | Especialista em Soluções Omnichannel & Engenharia de IA
 
-Desenvolvedor Full Stack focado em escalabilidade, desempenho e integração de Inteligência Artificial. Atualmente, atuo como Analista Pleno na Nerus Software, onde transformo requisitos de clientes em soluções tecnológicas para o setor de Varejo e Ecommerce, equilibrando o desenvolvimento de software com a implantação estratégica de sistemas Omnichannel e automações inteligentes.
+Desenvolvedor Full Stack em Belo Horizonte. Trabalho na **Nerus Software** como Analista Pleno, com sistemas omnichannel para varejo e e-commerce: desenvolvimento, integração e implantação.
 
-**Formação:** 
-* Graduado em Análise e Desenvolvimento de Sistemas.
-* Pós-graduado em Desenvolvimento Web Full Stack pela **PUC Minas**.
-* Pós-graduando em Engenharia de Inteligência Artificial Aplicada pela **UNIPDS**. Focado no desenvolvimento de soluções orientadas a dados, integrações de LLMs, Machine Learning, NLP (Processamento de Linguagem Natural) e construção de agentes inteligentes para otimização de negócios.
+Nos meus projetos, junto duas frentes: **sistemas fiscais e de marketplace** (NF-e, CT-e, Mercado Livre) e **aplicações com IA** (LLMs, agentes e fluxos com LangGraph).
 
----
+## Projetos
 
-## 🛠️ Stack Profissional
+| Projeto | O que faz | Feito com |
+| --- | --- | --- |
+| **[MSimulation XML](https://github.com/Matheus-santos7/MSimulation-XML)** | Simula a operação fiscal do Mercado Livre Full, do pedido ao XML: remessa, venda, NF-e, CT-e e impostos | NestJS, Next.js, Prisma, PostgreSQL |
+| **[Smart Model Router](https://github.com/Matheus-santos7/OpenRouter)** · [ver no ar](https://smart-model-router.vercel.app) | Compara a resposta, o provedor e os tokens de vários modelos de IA lado a lado | Fastify, Next.js, OpenRouter |
+| **[Portfólio SaaS](https://github.com/Matheus-santos7/portifolioDevSaaS)** · [ver no ar](https://pagesaas.vercel.app/u/matheus-santos7) | Cada desenvolvedor cria e publica o próprio portfólio em um endereço só seu | Next.js, Prisma, PostgreSQL |
+| **[Agente de agendamento](https://github.com/Matheus-santos7/langChain)** | Entende o pedido do paciente em texto livre e marca ou cancela a consulta | LangGraph, LangChain, Fastify, Zod |
 
-Divido meu conjunto de ferramentas em camadas para facilitar a visualização técnica:
+## Ferramentas
 
-### ⚡ Front-end
-![Next.js](https://img.shields.io/badge/Next.js-black?style=for-the-badge&logo=next.js&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+- **Front-end:** TypeScript, React, Next.js, Tailwind CSS
+- **Back-end:** Node.js, NestJS, Fastify, Express
+- **Dados:** PostgreSQL, MySQL, MongoDB, Prisma, Supabase
+- **IA:** LangChain, LangGraph, OpenRouter, OpenAI, Python, Pandas
+- **Infraestrutura:** Docker, AWS, Vercel
 
-### ⚙️ Back-end & Infra
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB)
-![Fastify](https://img.shields.io/badge/Fastify-000000?style=for-the-badge&logo=fastify&logoColor=white)
-![Nest](https://img.shields.io/badge/nestjs-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)
+## Formação
 
-### 🤖 IA & Dados
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
-![OpenAI](https://img.shields.io/badge/OpenAI-412991.svg?style=for-the-badge&logo=OpenAI&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1C3C3C.svg?style=for-the-badge&logo=langchain&logoColor=white)
-![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=for-the-badge&logo=pandas&logoColor=white)
+- Pós-graduação em Engenharia de IA Aplicada, UNIPDS (em andamento)
+- Pós-graduação em Desenvolvimento Web Full Stack, PUC Minas
+- Graduação em Análise e Desenvolvimento de Sistemas
 
-### 🗄️ Database
-![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+## Contato
 
----
-
-## 🚀 Projetos em Destaque
-
-* **[MSimulation XML](https://github.com/Matheus-santos7/MSimulation-XML)**: Simulador fiscal educacional para operações de fulfillment Mercado Livre Full — NF-e, CT-e, remessas, vendas e impostos.
-
----
-
-## 📈 Performance & Contribuições
-
-<p align="center">
-  <img height="180em" src="https://github-readme-stats.vercel.app/api?username=matheus-santos7&show_icons=true&theme=dark&include_all_commits=true&count_private=true" />
-  <img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=matheus-santos7&layout=compact&langs_count=7&theme=dark" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=matheus-santos7&theme=dark" alt="GitHub Streak" />
-</p>
-
----
-
-## 📫 Vamos conversar?
-Estou sempre aberto a novos desafios técnicos, parcerias em projetos inovadores ou apenas um bom bate-papo sobre tecnologia e Inteligência Artificial.
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/matheus-santos7)
-[![E-mail](https://img.shields.io/badge/E--mail-D14836?style=flat&logo=gmail&logoColor=white)](mailto:seuemail@gmail.com)
-[![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/matheus-santos7)
-[![Discord](https://img.shields.io/badge/Discord-%237289DA.svg?logo=discord&logoColor=white)](https://discord.gg/matheus-santos7)
-
----
-<p align="center">
-  <img src="https://github-profile-trophy.vercel.app/?username=matheus-santos7&theme=onedark&no-frame=true&column=4" alt="GitHub Trophies" />
-</p>
+[LinkedIn](https://www.linkedin.com/in/matheus-santos7) · [Portfólio](https://pagesaas.vercel.app/u/matheus-santos7)
