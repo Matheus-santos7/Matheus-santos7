@@ -1,31 +1,55 @@
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/cabecalho-escuro-celular.svg">
-  <source media="(max-width: 600px)" srcset="assets/cabecalho-claro-celular.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cabecalho-escuro.svg">
-  <img width="100%" alt="Cabeçalho no formato de uma nota fiscal: Matheus Santos, desenvolvedor full stack. Sistemas fiscais, integração com marketplaces e agentes de IA. Analista Pleno na Nerus Software, Belo Horizonte, MG." src="assets/cabecalho-claro.svg">
+  <source media="(max-width: 600px)" srcset="assets/cabecalho-celular.svg">
+  <img width="100%" alt="Olá, eu sou o Matheus. Desenvolvedor full stack focado em IA." src="assets/cabecalho.svg">
 </picture>
 
-Desenvolvo, integro e implanto sistemas omnichannel para varejo e e-commerce. Nos meus projetos, junto duas frentes: a parte fiscal do comércio eletrônico (NF-e, CT-e, Mercado Livre) e aplicações com modelos de linguagem.
+Desenvolvo aplicações web completas em TypeScript, da interface ao banco de dados, e estou me especializando em **inteligência artificial**. Na Nerus Software, como Analista Pleno, desenvolvo, integro e implanto sistemas omnichannel para varejo e comércio eletrônico.
 
-## Projetos
+**[LinkedIn](https://www.linkedin.com/in/matheus-santos7)** &nbsp;&nbsp; **[Portfólio](https://pagesaas.vercel.app/u/matheus-santos7)**
 
-| Projeto | O que faz | Feito com |
-| --- | --- | --- |
-| **[MSimulation XML](https://github.com/Matheus-santos7/MSimulation-XML)** | Simula a operação fiscal do Mercado Livre Full, do pedido ao XML: remessa, venda, NF-e, CT-e e impostos | NestJS, Next.js, Prisma, PostgreSQL |
-| **[Smart Model Router](https://github.com/Matheus-santos7/OpenRouter)**<br>[Ver no ar](https://smart-model-router.vercel.app) | Compara a resposta, o provedor e os tokens de vários modelos de IA lado a lado | Fastify, Next.js, OpenRouter |
-| **[Portfólio SaaS](https://github.com/Matheus-santos7/portifolioDevSaaS)**<br>[Ver no ar](https://pagesaas.vercel.app/u/matheus-santos7) | Cada desenvolvedor cria e publica o próprio portfólio em um endereço só seu | Next.js, Prisma, PostgreSQL |
-| **[Agente de agendamento](https://github.com/Matheus-santos7/langChain)** | Entende o pedido do paciente em texto livre e marca ou cancela a consulta | LangGraph, LangChain, Fastify, Zod |
+## O que eu entrego
 
-## Ferramentas
+- **IA com controle:** agentes em que o modelo interpreta o pedido e o código valida os dados e toma a decisão.
+- **Produto de ponta a ponta:** interface, API, banco de dados, testes e publicação.
+- **Conhecimento do negócio:** varejo, comércio eletrônico e a parte fiscal, com NF-e, CT-e e impostos.
+
+## Projetos de IA
+
+### [Smart Model Router](https://github.com/Matheus-santos7/OpenRouter)
+
+Compara a resposta, o tempo e os tokens de vários modelos de IA lado a lado. Partiu de um projeto de curso; eu acrescentei a troca automática quando um modelo falha, o limite de uso por visitante e a publicação. [Testar no navegador](https://smart-model-router.vercel.app)
+
+### [Agente de agendamento](https://github.com/Matheus-santos7/langChain)
+
+Recebe um pedido em texto livre, como "quero marcar com o Dr. Alicio amanhã às 16h", e marca ou cancela a consulta. O modelo entende a frase; quem confere o horário é o código. Projeto de estudo com LangGraph.
+
+## Projetos full stack
+
+### [MSimulation XML](https://github.com/Matheus-santos7/MSimulation-XML)
+
+Simula a operação fiscal do Mercado Livre Full, do pedido ao XML: remessa, venda, NF-e, CT-e e impostos. Tem mais de 150 arquivos de teste, integração contínua e dados separados por empresa no banco. NestJS, Next.js e PostgreSQL.
+
+### [Portfólio SaaS](https://github.com/Matheus-santos7/portifolioDevSaaS)
+
+Cada desenvolvedor cria a conta, edita o perfil e publica o portfólio em um endereço próprio. Next.js, Prisma e PostgreSQL. [Ver o meu](https://pagesaas.vercel.app/u/matheus-santos7)
+
+## Tecnologias
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ferramentas-escuro-celular.svg">
-  <source media="(max-width: 600px)" srcset="assets/ferramentas-claro-celular.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/ferramentas-escuro.svg">
-  <img width="100%" alt="TypeScript, React, Next.js, Tailwind CSS, Node.js, NestJS, Fastify, Prisma, PostgreSQL, LangGraph, Python e Docker." src="assets/ferramentas-claro.svg">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/tecnologias-escuro-celular.svg">
+  <source media="(max-width: 600px)" srcset="assets/tecnologias-claro-celular.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/tecnologias-escuro.svg">
+  <img width="100%" alt="LangGraph, LangChain, OpenRouter, Python, TypeScript, React, Next.js, Node.js, NestJS, Fastify, PostgreSQL e Docker." src="assets/tecnologias-claro.svg">
 </picture>
 
-Também trabalho com MySQL, MongoDB, Supabase, LangChain, AWS e Vercel.
+## Atividade
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/atividade-escuro-celular.svg">
+  <source media="(max-width: 600px)" srcset="assets/atividade-claro-celular.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/atividade-escuro.svg">
+  <img width="100%" alt="Gráfico das minhas contribuições no GitHub no último ano e das linguagens dos projetos públicos." src="assets/atividade-claro.svg">
+</picture>
 
 ## Formação
 
@@ -33,6 +57,4 @@ Também trabalho com MySQL, MongoDB, Supabase, LangChain, AWS e Vercel.
 - Pós-graduação em Desenvolvimento Web Full Stack, PUC Minas
 - Graduação em Análise e Desenvolvimento de Sistemas
 
-## Contato
-
-Fale comigo pelo [LinkedIn](https://www.linkedin.com/in/matheus-santos7) ou veja mais no [meu portfólio](https://pagesaas.vercel.app/u/matheus-santos7).
+Quer conversar? Me chame no [LinkedIn](https://www.linkedin.com/in/matheus-santos7).

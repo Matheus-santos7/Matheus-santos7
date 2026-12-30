@@ -1,12 +1,15 @@
-"""Gera as imagens do README do perfil (tema claro e escuro, computador e celular).
+"""Gera as imagens do README do perfil.
 
-Para mudar textos ou ferramentas, edite as constantes abaixo e rode:
+  gh api graphql -F login=Matheus-santos7 -f query="$(cat assets/dados.graphql)" > assets/dados.json
   uv run --no-project --with fonttools --with brotli --with uharfbuzz python assets/gerar.py
 
-O texto vira desenho (path), então as imagens não dependem de fonte instalada nem de
-serviço externo. Fonte: Archivo (licença OFL). Ícones: Simple Icons (CC0).
+O texto vira desenho (path), então nada depende de fonte instalada nem de serviço externo
+na hora de abrir o perfil. Fonte: Archivo (OFL). Ícones: Simple Icons (CC0).
 """
+import collections
+import datetime
 import io
+import json
 import pathlib
 import re
 import urllib.request
@@ -14,21 +17,35 @@ import urllib.request
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-NOME = "Matheus Santos"
-PAPEL = "Desenvolvedor full stack"
-ENDERECO = "github.com/Matheus-santos7"
-NATUREZA = ["Sistemas fiscais, integração com marketplaces", "e agentes de IA"]
-CAMPOS = [("Local de trabalho", "Nerus Software"), ("Cargo", "Analista Pleno"), ("Município", "Belo Horizonte"), ("UF", "MG")]
-CARIMBO = "SEM VALOR FISCAL"
-FERRAMENTAS = [
-    ("typescript", "TypeScript"), ("react", "React"), ("nextdotjs", "Next.js"), ("tailwindcss", "Tailwind CSS"),
-    ("nodedotjs", "Node.js"), ("nestjs", "NestJS"), ("fastify", "Fastify"), ("prisma", "Prisma"),
-    ("postgresql", "PostgreSQL"), ("langgraph", "LangGraph"), ("python", "Python"), ("docker", "Docker"),
+SAUDACAO = "Olá, eu sou o Matheus"
+# Divisão real do tokenizador o200k_base, para mostrar as frases como um modelo as escreve.
+FRASES = [
+    ["Des", "envol", "vedor", " full", " stack", " foc", "ado", " em", " IA"],
+    ["Cr", "io", " agentes", " de", " IA", " que", " execut", "am", " tarefas"],
+    ["Inte", "gro", " lojas", " físicas", " e", " e", "-commerce"],
+]
+SEGUNDOS_POR_FRASE, SEGUNDOS_POR_TOKEN = 5, 0.16
+FUNDO, BRANCO, TINTA = "#18226A", "#FFFFFF", "#10153D"
+CORES_TOKEN = ["#3A4BB5", "#2B3994"]
+ONDAS = [("#1E2A7E", 34, 0, 26), ("#253392", 20, 150, 19)]
+
+# slug, nome, cor do quadro, cor do desenho
+TECNOLOGIAS = [
+    ("langgraph", "LangGraph", "#7FC8FF", TINTA), ("langchain", "LangChain", "#7FC8FF", TINTA),
+    ("openrouter", "OpenRouter", "#94A3B8", TINTA), ("python", "Python", "#3776AB", BRANCO),
+    ("typescript", "TypeScript", "#3178C6", BRANCO), ("react", "React", "#242938", "#61DAFB"),
+    ("nextdotjs", "Next.js", "#242938", BRANCO), ("nodedotjs", "Node.js", "#3F7F33", BRANCO),
+    ("nestjs", "NestJS", "#E0234E", BRANCO), ("fastify", "Fastify", "#242938", BRANCO),
+    ("postgresql", "PostgreSQL", "#4169E1", BRANCO), ("docker", "Docker", "#1D63ED", BRANCO),
 ]
 TEMAS = {
-    "claro": dict(papel="#FFFFFF", tinta="#16181D", linha="#16181D", rotulo="#565C6B", carimbo="#3D3FB8"),
-    "escuro": dict(papel="#22254A", tinta="#ECEDFA", linha="#8287CC", rotulo="#B4B8E6", carimbo="#FF9DB0"),
+    "claro": dict(texto="#1F2328", apoio="#59636E", outras="#8B949E", linguas=["#3B50F0", "#E8590C"],
+                  niveis=["#E9ECF4", "#B9C6FF", "#8297FF", "#4C62F2", "#2030BE"]),
+    "escuro": dict(texto="#F0F6FC", apoio="#9198A1", outras="#6E7681", linguas=["#6F86FF", "#F0703A"],
+                   niveis=["#1C2230", "#2A3796", "#4256E6", "#7C92FF", "#C0CCFF"]),
 }
+NIVEIS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
+MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 CDN = "https://cdn.jsdelivr.net/npm/"
 AQUI = pathlib.Path(__file__).parent
 
@@ -45,8 +62,8 @@ _f.save(_b)
 FACE = hb.Face(_b.getvalue())
 
 
-def texto(s, x, y, tam, cor, peso=500, larg=100, fim=False):
-    """Devolve (path, largura) do texto com a linha de base em y; fim=True alinha à direita."""
+def texto(s, x, y, tam, cor, peso=500, larg=100, alinhar="inicio"):
+    """Devolve (path, largura) do texto com a linha de base em y."""
     fonte = hb.Font(FACE)
     fonte.set_variations({"wght": peso, "wdth": larg})
     buf = hb.Buffer()
@@ -55,7 +72,7 @@ def texto(s, x, y, tam, cor, peso=500, larg=100, fim=False):
     hb.shape(fonte, buf)
     e = tam / FACE.upem
     total = sum(p.x_advance for p in buf.glyph_positions) * e
-    cx = x - total if fim else x
+    cx = x - {"inicio": 0, "meio": total / 2, "fim": total}[alinhar]
     d = []
     n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
     for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
@@ -72,113 +89,134 @@ def texto(s, x, y, tam, cor, peso=500, larg=100, fim=False):
     return f'<path fill="{cor}" d="{"".join(d)}"/>', total
 
 
-# Code 128, conjunto B: larguras das barras e espaços de cada símbolo.
-C128 = ("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 "
-        "123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 "
-        "232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 "
-        "313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 "
-        "111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 "
-        "111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 "
-        "114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112").split()
-
-
-def barras(s, x, y, larg, alt, c):
-    """Barras sempre escuras sobre fundo claro, também no tema escuro: leitor não aceita invertido."""
-    cor, placa = c["tinta"], ""
-    if c["papel"] != "#FFFFFF":
-        cor, placa = c["papel"], f'<rect x="{x}" y="{y}" width="{larg}" height="{alt}" rx="3" fill="{c["tinta"]}"/>'
-        x, y, larg, alt = x + 12, y + 6, larg - 24, alt - 12
-    cod = [104] + [ord(c) - 32 for c in s]
-    cod += [(cod[0] + sum(i * c for i, c in enumerate(cod))) % 103, 106]
-    padrao = "".join(C128[c] for c in cod)
-    mod = larg / sum(map(int, padrao))
-    d, cx = [], x
-    for i, w in enumerate(padrao):
-        w = int(w) * mod
-        if i % 2 == 0:
-            d.append(f"M{cx:.2f} {y}h{w:.2f}v{alt}h-{w:.2f}z")
-        cx += w
-    return f'{placa}<path fill="{cor}" d="{"".join(d)}"/>'
-
-
-def folha(w, h, c, corpo, titulo, estilo=""):
+def svg(w, h, titulo, corpo, css=""):
+    # Sem movimento para quem pede menos animação: aí vale o estado parado de cada elemento.
+    estilo = f"<style>@media (prefers-reduced-motion:no-preference){{{css}}}</style>" if css else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">'
-            f"<title>{titulo}</title>{estilo}"
-            f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="5" fill="{c["papel"]}" stroke="{c["linha"]}" stroke-width="1.5"/>'
-            f"{corpo}</svg>\n")
+            f"<title>{titulo}</title>{estilo}{corpo}</svg>\n")
 
 
-def linha(x1, y1, x2, y2, c):
-    return f'<path d="M{x1} {y1}L{x2} {y2}" stroke="{c["linha"]}" stroke-width="1.5"/>'
+def cabecalho(w, h, margem, tam_nome, tam_frase):
+    ciclo = SEGUNDOS_POR_FRASE * len(FRASES)
+    pct = lambda s: f"{100 * s / ciclo:.2f}%"
+    base = h - 74 - (h - 74 - tam_nome - tam_frase * 2.6) / 2
+    alto, topo = tam_frase * 1.55, base - tam_frase * 1.12
+    css, corpo, cursor = [], "", []
+    for i, frase in enumerate(FRASES):
+        x, inicio = margem, i * SEGUNDOS_POR_FRASE + 0.3
+        fim = (i + 1) * SEGUNDOS_POR_FRASE - 0.1
+        cursor.append((i * SEGUNDOS_POR_FRASE, x))
+        for j, token in enumerate(frase):
+            quando = inicio + j * SEGUNDOS_POR_TOKEN
+            # O espaço faz parte do token, como no tokenizador; o desenho começa depois dele.
+            _, larg = texto(token, 0, 0, tam_frase, BRANCO, 600, 100)
+            larg = round(larg + tam_frase * 0.16)
+            desenho, _ = texto(token, x + tam_frase * 0.08, base, tam_frase, BRANCO, 600, 100)
+            corpo += (f'<g class="k{i}_{j}"{"" if i == 0 else " opacity=\"0\""}><rect x="{x:.1f}" y="{topo:.1f}" width="{larg:.1f}" '
+                      f'height="{alto:.1f}" fill="{CORES_TOKEN[j % len(CORES_TOKEN)]}"/>{desenho}</g>')
+            css.append(f"@keyframes k{i}_{j}{{0%{{opacity:0}}{pct(quando)}{{opacity:1}}{pct(fim)}{{opacity:0}}100%{{opacity:0}}}}"
+                       f".k{i}_{j}{{animation:k{i}_{j} {ciclo}s step-end infinite}}")
+            x += larg
+            cursor.append((quando, x))
+        assert x + tam_frase < w - margem / 2, f"frase {i} não cabe em {w}px"
+        if i == 0:
+            parado = x
+    passos = "".join(f"{pct(t)}{{transform:translateX({cx - parado:.1f}px)}}" for t, cx in cursor)
+    css.append(f"@keyframes cursor{{{passos}100%{{transform:translateX({margem - parado:.1f}px)}}}}"
+               f".cursor{{animation:cursor {ciclo}s step-end infinite}}")
+    corpo += (f'<rect class="cursor" x="{parado + 5:.1f}" y="{topo:.1f}" width="{tam_frase * 0.5:.1f}" '
+              f'height="{alto:.1f}" fill="{BRANCO}"/>')
+    ondas, p = "", 440
+    for n, (cor, altura, desloca, seg) in enumerate(ONDAS):
+        y, d = h - altura - 12, f"M{-p - desloca} {h - altura - 12}"
+        for _ in range((w + 2 * p + desloca) // p + 1):
+            d += f"q{p / 4} -22 {p / 2} 0t{p / 2} 0"
+        ondas += f'<path class="o{n}" fill="{cor}" d="{d}V{h}H{-p - desloca}Z"/>'
+        css.append(f".o{n}{{animation:onda {seg}s linear infinite}}")
+    css.append(f"@keyframes onda{{to{{transform:translateX({p}px)}}}}")
+    nome = texto(SAUDACAO, margem - 2, base - tam_frase * 2, tam_nome, BRANCO, 800, 108)[0]
+    fundo = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="14"/></clipPath><g clip-path="url(#c)">'
+             f'<rect width="{w}" height="{h}" fill="{FUNDO}"/>{ondas}{nome}{corpo}</g>')
+    return svg(w, h, f"{SAUDACAO}. " + ". ".join("".join(f) for f in FRASES), fundo, "".join(css))
 
 
-def campo(rotulo, valores, x, y, c, tam=20):
-    s = texto(rotulo, x, y + 22, 13, c["rotulo"], 500, 92)[0]
-    for i, v in enumerate(valores):
-        s += texto(v, x, y + 47 + i * 26, tam, c["tinta"], 600, 98)[0]
-    return s
+def tecnologias(c, w, colunas, icones):
+    lc, alt, lado = w / colunas, 104, 56
+    linhas = -(-len(TECNOLOGIAS) // colunas)
+    s = ""
+    for i, (slug, nome, quadro, cor) in enumerate(TECNOLOGIAS):
+        cx, y = (i % colunas + 0.5) * lc, (i // colunas) * alt + 4
+        s += f'<rect x="{cx - lado / 2:.1f}" y="{y}" width="{lado}" height="{lado}" rx="14" fill="{quadro}"/>'
+        s += f'<path fill="{cor}" transform="translate({cx - 16:.1f} {y + 12}) scale({32 / 24:.4f})" d="{icones[slug]}"/>'
+        s += texto(nome, cx, y + lado + 22, 15, c["texto"], 550, 98, "meio")[0]
+    return svg(w, linhas * alt - 8, "Tecnologias: " + ", ".join(t[1] for t in TECNOLOGIAS), s)
 
 
-def carimbo(cx, cy, tam, c):
-    desenho, larg = texto(CARIMBO, 0, tam * 0.36, tam, c["carimbo"], 800, 96)
-    pw, ph = larg + tam * 1.1, tam * 1.9
-    return (f'<g transform="translate({cx} {cy}) rotate(-7)"><g class="carimbo">'
-            f'<rect x="{-pw / 2:.1f}" y="{-ph / 2:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="4" fill="{c["papel"]}" '
-            f'stroke="{c["carimbo"]}" stroke-width="3"/>'
-            f'<g transform="translate({-larg / 2:.1f} 0)">{desenho}</g></g></g>')
+def linguagens(repositorios):
+    soma = collections.Counter()
+    for r in repositorios:
+        for e in r["languages"]["edges"]:
+            soma[e["node"]["name"]] += e["size"]
+    total = sum(soma.values())
+    partes = [(nome, 100 * v / total) for nome, v in soma.most_common(2)]
+    return partes + [("Outras", 100 - sum(p for _, p in partes))]
 
 
-ESTILO = ("<style>@media (prefers-reduced-motion:no-preference){.carimbo{animation:bater .32s cubic-bezier(.3,0,.2,1) .7s backwards}}"
-          "@keyframes bater{from{opacity:0;transform:scale(1.7)}}</style>")
-
-
-def cabecalho(c, celular):
-    titulo = f"{NOME}, {PAPEL.lower()}"
-    if celular:
-        w = 440
-        s = texto("Emitente", 18, 24, 13, c["rotulo"], 500, 92)[0] + texto(NOME, 17, 66, 40, c["tinta"], 800, 112)[0]
-        s += texto(PAPEL, 18, 96, 20, c["tinta"], 500, 100)[0] + linha(1, 116, w - 1, 116, c)
-        s += texto("Chave de acesso", 18, 138, 13, c["rotulo"], 500, 92)[0] + barras(ENDERECO, 18, 150, w - 36, 56, c)
-        s += texto(ENDERECO, 18, 230, 19, c["tinta"], 600, 98)[0] + linha(1, 248, w - 1, 248, c)
-        s += campo("Natureza da operação", NATUREZA, 18, 248, c, 18) + linha(1, 340, w - 1, 340, c)
-        (a, b), (d, e), (f, g), (h, i) = CAMPOS
-        s += campo(a, [b], 18, 340, c, 19) + campo(d, [e], 248, 340, c, 19) + linha(1, 402, w - 1, 402, c)
-        s += campo(f, [g], 18, 402, c, 19) + campo(h, [i], 248, 402, c, 19) + linha(230, 340, 230, 465, c)
-        return folha(w, 466, c, s + carimbo(362, 434, 12.5, c), titulo, ESTILO)
-    w = 880
-    s = texto("Emitente", 22, 26, 13, c["rotulo"], 500, 92)[0] + texto(NOME, 20, 82, 46, c["tinta"], 800, 112)[0]
-    s += texto(PAPEL, 22, 122, 23, c["tinta"], 500, 100)[0] + linha(470, 1, 470, 148, c) + linha(1, 148, w - 1, 148, c)
-    s += texto("Chave de acesso", 490, 26, 13, c["rotulo"], 500, 92)[0] + barras(ENDERECO, 490, 38, 370, 64, c)
-    s += texto(ENDERECO, 490, 130, 19, c["tinta"], 600, 98)[0]
-    s += campo("Natureza da operação", [" ".join(NATUREZA)], 22, 148, c) + linha(1, 214, w - 1, 214, c)
-    for (rotulo, valor), x in zip(CAMPOS, (22, 292, 532, 792)):
-        s += campo(rotulo, [valor], x, 214, c) + (linha(x - 20, 214, x - 20, 279, c) if x > 22 else "")
-    return folha(w, 280, c, s + carimbo(744, 181, 21, c), titulo, ESTILO)
-
-
-def ferramentas(c, celular, icones):
-    colunas, w, alt = (3, 440, 84) if celular else (6, 880, 88)
-    lc = w / colunas
-    linhas = -(-len(FERRAMENTAS) // colunas)
-    h = linhas * alt + 2
-    s = "".join(linha(1, 1 + i * alt, w - 1, 1 + i * alt, c) for i in range(1, linhas))
-    s += "".join(linha(round(i * lc, 1), 1, round(i * lc, 1), h - 1, c) for i in range(1, colunas))
-    for i, (slug, nome) in enumerate(FERRAMENTAS):
-        cx, y = (i % colunas + 0.5) * lc, 1 + (i // colunas) * alt
-        s += f'<path fill="{c["tinta"]}" transform="translate({cx - 14:.1f} {y + 15}) scale({28 / 24:.4f})" d="{icones[slug]}"/>'
-        meia = texto(nome, 0, 0, 16, c["tinta"], 600, 96)[1] / 2
-        s += texto(nome, cx - meia, y + alt - 18, 16, c["tinta"], 600, 96)[0]
-    return folha(w, h, c, s, "Ferramentas: " + ", ".join(n for _, n in FERRAMENTAS))
+def atividade(c, dados, w, por_faixa):
+    calendario = dados["contributionsCollection"]["contributionCalendar"]
+    semanas, total = calendario["weeks"], calendario["totalContributions"]
+    numero = f"{total:,}".replace(",", ".")
+    dia = datetime.date.fromisoformat(semanas[-1]["contributionDays"][-1]["date"])
+    desenho, larg = texto(numero, 0, 40, 44, c["texto"], 800, 108)
+    s = desenho + texto("contribuições no último ano", larg + 12, 40, 18, c["texto"], 500)[0]
+    faixas = [semanas[i:i + por_faixa] for i in range(0, len(semanas), por_faixa)]
+    passo, y, css = w / por_faixa, 84, []
+    lado = passo - 3
+    for f, faixa in enumerate(faixas):
+        ultimo_mes = None
+        for i, semana in enumerate(faixa):
+            x, dias = i * passo, semana["contributionDays"]
+            mes = int(dias[0]["date"][5:7])
+            # Só marca o mês quando sobra espaço para o nome antes da borda.
+            if mes != ultimo_mes and (i > 0 or int(dias[0]["date"][8:]) <= 14) and i < len(faixa) - 1:
+                s += texto(MESES[mes - 1], x, y - 8, 13, c["apoio"], 500)[0]
+            ultimo_mes = mes
+            n = f * por_faixa + i
+            s += f'<g class="s" style="animation-delay:{n * 0.05:.2f}s">' + "".join(
+                f'<rect x="{x:.1f}" y="{y + d["weekday"] * passo:.1f}" width="{lado:.1f}" height="{lado:.1f}" rx="3" '
+                f'fill="{c["niveis"][NIVEIS.index(d["contributionLevel"])]}"/>' for d in dias) + "</g>"
+        y += 7 * passo + 30
+    css.append("@keyframes passa{0%,8%,100%{opacity:1}4%{opacity:.25}}.s{animation:passa 9s ease-in-out infinite}")
+    y += 8
+    s += texto("Linguagens dos projetos públicos ativos", 0, y, 15, c["texto"], 600)[0]
+    partes, x, y = linguagens(dados["repositories"]["nodes"]), 0, y + 14
+    cores = [*c["linguas"], c["outras"]]
+    util = w - 2 * (len(partes) - 1)
+    s += f'<clipPath id="b"><rect y="{y}" width="{w}" height="12" rx="4"/></clipPath><g clip-path="url(#b)">'
+    for (_, p), cor in zip(partes, cores):
+        s += f'<rect x="{x:.1f}" y="{y}" width="{util * p / 100:.1f}" height="12" fill="{cor}"/>'
+        x += util * p / 100 + 2
+    s, x, y = s + "</g>", 0, y + 36
+    porcento = lambda p: f"{p:.1f}%".replace(".", ",")
+    for (nome, p), cor in zip(partes, cores):
+        desenho, larg = texto(f"{nome} {porcento(p)}", x + 17, y, 14, c["texto"], 500)
+        s += f'<circle cx="{x + 5:.1f}" cy="{y - 5}" r="5" fill="{cor}"/>' + desenho
+        x += larg + 40
+    s += texto(f"Atualizado em {dia:%d/%m/%Y}", 0, y + 28, 13, c["apoio"], 500)[0]
+    titulo = f"{numero} contribuições no último ano. " + ", ".join(f"{n} {porcento(p)}" for n, p in partes)
+    return svg(w, round(y + 36), titulo, s, "".join(css))
 
 
 if __name__ == "__main__":
-    icones = {}
-    for slug, _ in FERRAMENTAS:
-        svg = baixar(f"simple-icons@16/icons/{slug}.svg").decode()
-        icones[slug] = re.search(r'<path d="([^"]+)"', svg).group(1)
+    dados = json.loads((AQUI / "dados.json").read_text())["data"]["user"]
+    icones = {t[0]: re.search(r'<path d="([^"]+)"', baixar(f"simple-icons@16/icons/{t[0]}.svg").decode()).group(1)
+              for t in TECNOLOGIAS}
+    saida = {"cabecalho.svg": cabecalho(880, 270, 44, 52, 30), "cabecalho-celular.svg": cabecalho(440, 230, 24, 32, 19)}
     for tema, c in TEMAS.items():
-        for celular in (False, True):
-            sufixo = tema + ("-celular" if celular else "")
-            (AQUI / f"cabecalho-{sufixo}.svg").write_text(cabecalho(c, celular), encoding="utf-8")
-            (AQUI / f"ferramentas-{sufixo}.svg").write_text(ferramentas(c, celular, icones), encoding="utf-8")
-    print("imagens geradas em", AQUI)
+        saida[f"tecnologias-{tema}.svg"] = tecnologias(c, 880, 6, icones)
+        saida[f"tecnologias-{tema}-celular.svg"] = tecnologias(c, 440, 4, icones)
+        saida[f"atividade-{tema}.svg"] = atividade(c, dados, 880, 53)
+        saida[f"atividade-{tema}-celular.svg"] = atividade(c, dados, 440, 27)
+    for nome, conteudo in saida.items():
+        (AQUI / nome).write_text(conteudo, encoding="utf-8")
+    print(len(saida), "imagens geradas")
