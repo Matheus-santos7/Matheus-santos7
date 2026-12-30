@@ -25,7 +25,8 @@ FRASES = [
     ["Inte", "gro", " lojas", " físicas", " e", " e", "-commerce"],
 ]
 SEGUNDOS_POR_FRASE, SEGUNDOS_POR_TOKEN = 5, 0.16
-FUNDO, BRANCO, TINTA = "#18226A", "#FFFFFF", "#10153D"
+EXPLICACAO = ["Cada bloco é um token, o pedaço de", "texto que a IA gera por vez."]
+FUNDO, BRANCO, TINTA, SUAVE = "#18226A", "#FFFFFF", "#10153D", "#C3CCFF"
 CORES_TOKEN = ["#3A4BB5", "#2B3994"]
 ONDAS = [("#1E2A7E", 34, 0, 26), ("#253392", 20, 150, 19)]
 
@@ -96,16 +97,17 @@ def svg(w, h, titulo, corpo, css=""):
             f"<title>{titulo}</title>{estilo}{corpo}</svg>\n")
 
 
-def cabecalho(w, h, margem, tam_nome, tam_frase):
+def cabecalho(w, h, margem, tam_nome, tam_frase, tam_apoio, y_nome, base, y_conta, linhas):
+    """linhas: (x, y, texto) da explicação dos tokens."""
     ciclo = SEGUNDOS_POR_FRASE * len(FRASES)
     pct = lambda s: f"{100 * s / ciclo:.2f}%"
-    base = h - 74 - (h - 74 - tam_nome - tam_frase * 2.6) / 2
     alto, topo = tam_frase * 1.55, base - tam_frase * 1.12
-    css, corpo, cursor = [], "", []
+    css, corpo, cursor, contagem = [], "", [], []
     for i, frase in enumerate(FRASES):
         x, inicio = margem, i * SEGUNDOS_POR_FRASE + 0.3
         fim = (i + 1) * SEGUNDOS_POR_FRASE - 0.1
         cursor.append((i * SEGUNDOS_POR_FRASE, x))
+        contagem.append((i * SEGUNDOS_POR_FRASE, 0))
         for j, token in enumerate(frase):
             quando = inicio + j * SEGUNDOS_POR_TOKEN
             # O espaço faz parte do token, como no tokenizador; o desenho começa depois dele.
@@ -118,6 +120,7 @@ def cabecalho(w, h, margem, tam_nome, tam_frase):
                        f".k{i}_{j}{{animation:k{i}_{j} {ciclo}s step-end infinite}}")
             x += larg
             cursor.append((quando, x))
+            contagem.append((quando, j + 1))
         assert x + tam_frase < w - margem / 2, f"frase {i} não cabe em {w}px"
         if i == 0:
             parado = x
@@ -126,6 +129,13 @@ def cabecalho(w, h, margem, tam_nome, tam_frase):
                f".cursor{{animation:cursor {ciclo}s step-end infinite}}")
     corpo += (f'<rect class="cursor" x="{parado + 5:.1f}" y="{topo:.1f}" width="{tam_frase * 0.5:.1f}" '
               f'height="{alto:.1f}" fill="{BRANCO}"/>')
+    # Um desenho por número; cada um só aparece enquanto é a contagem da vez.
+    for k in range(max(map(len, FRASES)) + 1):
+        passos = "".join(f"{pct(q)}{{opacity:{int(n == k)}}}" for q, n in contagem)
+        css.append(f"@keyframes n{k}{{{passos}100%{{opacity:0}}}}.n{k}{{animation:n{k} {ciclo}s step-end infinite}}")
+        numero = texto(f"{k} token" + ("" if k == 1 else "s"), margem, y_conta, tam_apoio, BRANCO, 700)[0]
+        corpo += f'<g class="n{k}"{"" if k == len(FRASES[0]) else " opacity=\"0\""}>{numero}</g>'
+    corpo += "".join(texto(t, x, y, tam_apoio, SUAVE, 500)[0] for x, y, t in linhas)
     ondas, p = "", 440
     for n, (cor, altura, desloca, seg) in enumerate(ONDAS):
         y, d = h - altura - 12, f"M{-p - desloca} {h - altura - 12}"
@@ -134,10 +144,10 @@ def cabecalho(w, h, margem, tam_nome, tam_frase):
         ondas += f'<path class="o{n}" fill="{cor}" d="{d}V{h}H{-p - desloca}Z"/>'
         css.append(f".o{n}{{animation:onda {seg}s linear infinite}}")
     css.append(f"@keyframes onda{{to{{transform:translateX({p}px)}}}}")
-    nome = texto(SAUDACAO, margem - 2, base - tam_frase * 2, tam_nome, BRANCO, 800, 108)[0]
+    nome = texto(SAUDACAO, margem - 2, y_nome, tam_nome, BRANCO, 800, 108)[0]
     fundo = (f'<clipPath id="c"><rect width="{w}" height="{h}" rx="14"/></clipPath><g clip-path="url(#c)">'
              f'<rect width="{w}" height="{h}" fill="{FUNDO}"/>{ondas}{nome}{corpo}</g>')
-    return svg(w, h, f"{SAUDACAO}. " + ". ".join("".join(f) for f in FRASES), fundo, "".join(css))
+    return svg(w, h, f"{SAUDACAO}. " + ". ".join("".join(f) for f in FRASES) + ". " + " ".join(EXPLICACAO), fundo, "".join(css))
 
 
 def tecnologias(c, w, colunas, icones):
@@ -211,7 +221,9 @@ if __name__ == "__main__":
     dados = json.loads((AQUI / "dados.json").read_text())["data"]["user"]
     icones = {t[0]: re.search(r'<path d="([^"]+)"', baixar(f"simple-icons@16/icons/{t[0]}.svg").decode()).group(1)
               for t in TECNOLOGIAS}
-    saida = {"cabecalho.svg": cabecalho(880, 270, 44, 52, 30), "cabecalho-celular.svg": cabecalho(440, 230, 24, 32, 19)}
+    saida = {"cabecalho.svg": cabecalho(880, 300, 44, 52, 30, 18, 94, 160, 212, [(134, 212, " ".join(EXPLICACAO))]),
+             "cabecalho-celular.svg": cabecalho(440, 276, 24, 32, 19, 15.5, 62, 105, 146,
+                                                [(24, 171 + 21 * i, t) for i, t in enumerate(EXPLICACAO)])}
     for tema, c in TEMAS.items():
         saida[f"tecnologias-{tema}.svg"] = tecnologias(c, 880, 6, icones)
         saida[f"tecnologias-{tema}-celular.svg"] = tecnologias(c, 440, 4, icones)

@@ -1,6 +1,6 @@
 <picture>
   <source media="(max-width: 600px)" srcset="assets/cabecalho-celular.svg">
-  <img width="100%" alt="Olá, eu sou o Matheus. Desenvolvedor full stack focado em IA." src="assets/cabecalho.svg">
+  <img width="100%" alt="Olá, eu sou o Matheus. Desenvolvedor full stack focado em IA. A frase aparece dividida em tokens, os pedaços de texto que a IA gera por vez." src="assets/cabecalho.svg">
 </picture>
 
 Desenvolvo aplicações web completas em TypeScript, da interface ao banco de dados, e estou me especializando em **inteligência artificial**. Na Nerus Software, como Analista Pleno, desenvolvo, integro e implanto sistemas omnichannel para varejo e comércio eletrônico.
@@ -12,6 +12,20 @@ Desenvolvo aplicações web completas em TypeScript, da interface ao banco de da
 - **IA com controle:** agentes em que o modelo interpreta o pedido e o código valida os dados e toma a decisão.
 - **Produto de ponta a ponta:** interface, API, banco de dados, testes e publicação.
 - **Conhecimento do negócio:** varejo, comércio eletrônico e a parte fiscal, com NF-e, CT-e e impostos.
+
+## Produtos no ar
+
+O código destes dois é privado, mas os sites estão abertos. Clique na imagem para visitar.
+
+<p><a href="https://synclinic.vercel.app"><img width="49%" alt="Página inicial do SynClinic, com o odontograma em 3D" src="assets/demo-synclinic.jpg"></a> <a href="https://aluguel-buffet.vercel.app"><img width="49%" alt="Loja do Buffet Fm3L, com cadeiras, mesas e louças em 3D" src="assets/demo-buffet.jpg"></a></p>
+
+### [SynClinic](https://synclinic.vercel.app)
+
+Sistema de gestão para clínicas de odontologia e harmonização facial: agenda, prontuário com odontograma e mapa facial em 3D, orçamentos, financeiro e área do paciente. Tem mais de 170 arquivos de teste e uma verificação de que uma clínica não acessa os dados de outra. Next.js, Drizzle, PostgreSQL e Three.js.
+
+### [Buffet Fm3L](https://aluguel-buffet.vercel.app)
+
+Loja de aluguel de itens para festas: peças em 3D, sugestão de quantidades pelo número de convidados, reserva por diária e pagamento da entrada pelo Mercado Pago. Next.js, Prisma, PostgreSQL e Three.js.
 
 ## Projetos de IA
 
